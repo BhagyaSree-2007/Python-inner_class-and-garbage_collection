@@ -1,0 +1,282 @@
+#1.Students with their university using inner class
+import sys
+import gc
+class University:
+    def __init__(self, university_name):
+        self.university_name = university_name
+        self.students = [] 
+    def add_student(self, name, rollno):
+        new_student = self.Student(name, rollno, self.university_name)
+        self.students.append(new_student)
+        print("Added student:",name)
+    def remove_student(self, rollno):
+        for s in self.students:
+            if s.rollno == rollno:
+                self.students.remove(s)
+                print("Removed student with roll no:",rollno)
+                return
+        print("Student not found.")
+    def display_all(self):
+        print("\n--- Students at",self.university_name,"---")
+        for s in self.students:
+            s.display_details()
+    # Inner Class
+    class Student:
+        def __init__(self, name, rollno, university):
+            self.name = name
+            self.rollno = rollno
+            self.university = university
+        def display_details(self):
+            print("Roll No:",self.rollno,",Name:",self.name,", University:",self.university)
+        
+        def __del__(self):
+            print("\nGarbage Collector: Student object for",self.name,"is being deleted.")
+
+uname=input("Enter university name:")
+uni = University(uname)
+# Add Students
+while True:
+    name,roll=input("Enter name and rollno of student to add:").split(' ')
+    uni.add_student(name, roll)
+    ch=input("Do you wish to add another student(Yes/No):")
+    if ch=='No':
+        break
+print("\nReferences to University object:",sys.getrefcount(uni))
+s1 = uni.students
+print("References to first Student object:",sys.getrefcount(s1))
+uni.display_all()
+print("\n--- Simulating Removal and Garbage Collection ---")
+rem=input("Enter rollno of student to remove:")
+uni.remove_student(rem) # Removes from list
+del s1                  # Removes local reference
+#gc.collect()            # Explicitly trigger garbage collection
+
+print("\nFinal list of students:")
+uni.display_all()
+
+
+
+
+
+
+#2.Employee details with address inner class
+import gc
+class Employee:
+    def __init__(self, name, id, city, state):
+        self.name = name
+        self.id = id
+        #self.address = self.Address(city, state)
+        print("\nHired Employee:",self.name,",ID:",self.id)
+    def display(self):
+        print("--- Employee Info ---")
+        print("ID:",self.id,"\nName:",self.name)
+        #self.address.display_address()
+    def __del__(self):
+        print("Garbage Collected: Employee",self.name,"has left the system.")
+
+    class Address:
+        def __init__(self, city, state):
+            self.city = city
+            self.state = state
+
+        def display_address(self):
+            print("Address:",self.city,",",self.state)
+# Simulation
+print("--- Hiring Employees ---")
+ename=input("Enter name:")
+eid=input("Enter id:")
+ecity=input("Enter city:")
+estate=input("Enter state:")
+emp1=Employee(ename,eid,ecity,estate)
+emp1.display()
+address=emp1.Address(ecity,estate)
+address.display_address()
+
+print("\n--- Employee Resignation ---")
+del emp1
+
+
+
+
+
+#3.Student course details
+import sys
+
+class Student:
+    def __init__(self, name, roll_no):
+        self.name = name
+        self.roll_no = roll_no
+        self.enrolled_courses = []
+
+    class Course:
+        def __init__(self, course_name, course_code):
+            self.course_name = course_name
+            self.course_code = course_code
+
+        def get_details(self):
+            print("-",self.course_name,"(",self.course_code,")")
+
+    def enroll(self, course_name, course_code):
+        # Creating an instance of the inner class
+        new_course = self.Course(course_name, course_code)
+        self.enrolled_courses.append(new_course)
+        return new_course
+
+    def display_details(self):
+        print("---Details---")
+        print("Student:",self.name,"| Roll No:",self.roll_no)
+        print("Enrolled Courses:")
+        for course in self.enrolled_courses:
+            course.get_details()
+
+print("---Student course detail collection---")
+sname=input("Enter student name:")
+roll=input("Enter roll number:")
+s1 = Student(sname,roll)
+
+print("\nInitial references to student object:",sys.getrefcount(s1)-1)
+
+c=int(input("Enter number of courses:"))
+for i in range(c):
+    print("Course",i+1)
+    cname=input("Enter course name:")
+    ccode=input("Enter course code:")
+    course_obj = s1.enroll(cname,ccode)
+print("\nReferences to inner object:",sys.getrefcount(course_obj)-1)
+
+s1.display_details()
+
+
+
+
+
+
+#4.Product details with Specifications inner class
+import sys
+
+class Product:
+    def __init__(self, name, price, brand, model):
+        self.name = name
+        self.price = price
+        self.specs = self.Specs(brand, model)
+
+    def display_info(self):
+        print("Product:",self.name)
+        print("Price: Rs.",self.price)
+        self.specs.display_specs()
+
+    class Specs:
+        def __init__(self, brand, model):
+            self.brand = brand
+            self.model = model
+
+        def display_specs(self):
+            print("Specifications:\nBrand -",self.brand,"\nModel -",self.model)
+
+class Supplier:
+    def __init__(self, supplier_name):
+        self.supplier_name = supplier_name
+
+    def display_supplier(self):
+        print("Supplier Name:",self.supplier_name)
+
+print("---Details required---")
+pname=input("Enter product name:")            #Laptop
+price=input("Enter product price:")           #1200
+br=input("Enter brand:")                      #Lenovo
+mo=input("Enter model:")                      #ideapad
+p1 = Product(pname,price,br,mo)
+
+print("\n--- Product Details ---")
+p1.display_info()
+
+sup=input("\nEnter supplier name:")  #Global exports
+s1 = Supplier(sup)
+print("\n--- Supplier Details ---")
+s1.display_supplier()
+
+print("\n--- Reference Counts ---")
+print("References for Product",p1.name,":",sys.getrefcount(p1) - 1)
+print("References for Supplier",s1.supplier_name,":",sys.getrefcount(s1) - 1)
+
+
+
+
+
+
+
+#5.Employee details with company
+import sys
+import gc
+
+class Company:
+    def __init__(self, cname):
+        self.cname = cname
+        self.employees = []
+
+    class Employee:
+        def __init__(self, emp_id, emp_name, company_name):
+            self.emp_id = emp_id
+            self.emp_name = emp_name
+            self.company_name = company_name
+
+        def display_details(self):
+            print("ID:",self.emp_id,"| Name:",self.emp_name,"| Company:",self.company_name)
+
+        def __del__(self):
+            print("Garbage Collector: Employee",self.emp_name,"ID:",self.emp_id,"removed from memory.")
+
+    def add_employee(self, emp_id, emp_name):
+        new_emp = self.Employee(emp_id, emp_name, self.cname)
+        self.employees.append(new_emp)
+
+    def remove_employee(self, emp_id):
+        for emp in self.employees:
+            if emp.emp_id == emp_id:
+                print("Removing",emp.emp_name,"...")
+                self.employees.remove(emp)
+                return
+        print("Employee ID not found.")
+
+    def display_all(self):
+        if not self.employees:
+            print("No employees currently in the company.")
+        for emp in self.employees:
+            emp.display_details()
+        print("\n")
+
+# --- Execution ---
+print("---Company---")
+comp_name = input("Enter Company Name: ")
+my_company = Company(comp_name)
+
+num_employees = int(input("Enter number of employees to add: "))
+
+# Adding Employees
+for i in range(num_employees):
+    print("Employee",i+1)
+    eid = input("Enter Employee ID: ")
+    ename = input("Enter Employee Name: ")
+    my_company.add_employee(eid, ename)
+
+print("\n--- Current Employees ---")
+my_company.display_all()
+
+# Reference Counting Observation
+if my_company.employees:
+    sample_emp = my_company.employees[0]
+    print("\nReferences for Company object:",sys.getrefcount(my_company))
+    print("References for first Employee object:",sys.getrefcount(sample_emp))
+
+rem_id = input("\nEnter Employee ID to remove: ")
+my_company.remove_employee(rem_id)
+
+print("\n--- Employees after removal ---")
+my_company.display_all()
+
+del my_company
+
+
+
+
+
